@@ -5,15 +5,14 @@
 #include <stdbool.h>
 #include <math.h>
 
-int allGrades[100],
-	numOfGrades = 0;
+#define MAX_GRADES 100
+void waitForY(void);
 
 
-
-void inputNewGrades()
+void inputNewGrades(int grades[], int *count)
 {
 	int grade;
-	char temp;
+	
 	system("cls");
 
 	printf("\t\tPage used to input grades\n\n");
@@ -30,49 +29,56 @@ void inputNewGrades()
 
 		if (grade >= 1 && grade <= 5)
 		{
-			allGrades[numOfGrades] = grade;
-			numOfGrades++;
+			grades[*count] = grade;
+			(*count)++;
 		}
 		else
 			printf("Invalid grade. Try again:\n");
 
 	} while (1);
 
-	printf("Input Y to go back to the home screen:");
-	do
-	{
-		printf("...");
-		scanf_s(" %c", &temp);
-
-		if (temp == 'Y' || temp == 'y')
-			break;
-	} while (1);
+	waitForY();
 }
 
 
-void previewOfGrades()
+void previewOfGrades(int grades[], int count)
 {
 	int sum = 0, i = 0;
-	char temp;
+	
 	system("cls");
 
 	printf("\t\tPage used to preview grades\n\n");
-	for (i = 0; i < numOfGrades; i++)
+
+	//Preview of all grades in the database
+	for (i = 0; i < count; i++)
 	{
-		printf("%d. - %d\n",i+1, allGrades[i]);
-		sum = sum + allGrades[i];
+		printf("%d. - %d\n",i+1, grades[i]);
+		sum = sum + grades[i];
 	}
 
-	printf("Average grade: %.2f\n", (float)sum / i);
+	//If there are any grades the average will be calculated
+	if (count != 0)
+		printf("Average grade: %.2f\n\n", (float)sum / i);
+	else
+		printf("There are no grades in the grade book.\n\n");
+
+	waitForY();
+}
+
+
+
+void waitForY()
+{
+	char userInput;
 
 	printf("Input Y to go back to the home screen:");
 	do
 	{
 		printf("...");
-		scanf_s(" %c", &temp);
+		scanf_s(" %c", &userInput);
 
-		if (temp == 'Y' || temp == 'y')
-			break;
+		if (userInput == 'Y' || userInput == 'y')
+			return;
 	} while (1);
 }
 
@@ -80,34 +86,41 @@ void previewOfGrades()
 
 int main()
 {
-	int temp;
+	int userInput,
+		allGrades[MAX_GRADES],
+		numOfGrades = 0;
 
-	startingPoint:
-	system("cls");
-
-	printf("\t\tWelcome to students grade book!\n\n");
-
-	printf("Please select one of the actions bellow:");
-	printf("\n\t1 - add new grades; \n\t2 - list grades and calculate the average; \n");
+	//Outer do-while loop, used to navigate through the program
 	do
 	{
-		printf("...");
-		scanf_s("%d", &temp);
+		system("cls");
 
-		if (temp >= 1 && temp <= 2)
+		printf("\t\tWelcome to students grade book!\n\n");
+
+		printf("Please select one of the actions bellow:");
+		printf("\n\t0 - exit program; \n\t1 - add new grades; \n\t2 - list grades and calculate the average; \n");
+
+		//User selection
+		do
+		{
+			printf("...");
+			scanf_s("%d", &userInput);
+
+			if (userInput >= 0 && userInput <= 2)
+				break;
+			else
+				printf("Invalid input. Try again:\n");
+		} while (1);
+
+		//Calling different functions based on the user input
+		if (userInput == 0)
 			break;
-		else
-			printf("Invalid input. Try again:\n");
+		else if (userInput == 1)
+			inputNewGrades(allGrades, &numOfGrades);
+		else if (userInput == 2)
+			previewOfGrades(allGrades, numOfGrades);
+
 	} while (1);
-
-
-
-	if (temp == 1)
-		inputNewGrades();
-	else if (temp == 2)
-		previewOfGrades();
-
-	goto startingPoint;
-
+	
 	return 0;
 }
