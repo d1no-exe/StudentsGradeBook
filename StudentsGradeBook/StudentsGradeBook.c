@@ -9,7 +9,16 @@
 void waitForY(void);
 
 
-void inputNewGrades(int grades[], int *count)
+typedef struct
+{
+	char name[50];
+	int grades[100];
+	int gradeCount;
+} Student;
+
+
+
+void inputNewGrades(Student *s)
 {
 	int grade;
 	
@@ -29,8 +38,8 @@ void inputNewGrades(int grades[], int *count)
 
 		if (grade >= 1 && grade <= 5)
 		{
-			grades[*count] = grade;
-			(*count)++;
+			s->grades[s->gradeCount] = grade;
+			s->gradeCount++;
 		}
 		else
 			printf("Invalid grade. Try again:\n");
@@ -41,7 +50,7 @@ void inputNewGrades(int grades[], int *count)
 }
 
 
-void previewOfGrades(int grades[], int count)
+void previewOfGrades(const Student *s)
 {
 	int sum = 0, i = 0;
 	
@@ -50,15 +59,15 @@ void previewOfGrades(int grades[], int count)
 	printf("\t\tPage used to preview grades\n\n");
 
 	//Preview of all grades in the database
-	for (i = 0; i < count; i++)
+	for (i = 0; i < s->gradeCount; i++)
 	{
-		printf("%d. - %d\n",i+1, grades[i]);
-		sum = sum + grades[i];
+		printf("%d. - %d\n",i+1, s->grades[i]);
+		sum = sum + s->grades[i];
 	}
 
 	//If there are any grades the average will be calculated
-	if (count != 0)
-		printf("Average grade: %.2f\n\n", (float)sum / i);
+	if (s->gradeCount != 0)
+		printf("Average grade: %.2f\n\n", (float)sum / s->gradeCount);
 	else
 		printf("There are no grades in the grade book.\n\n");
 
@@ -75,7 +84,7 @@ void waitForY()
 	do
 	{
 		printf("...");
-		scanf_s(" %c", &userInput);
+		scanf_s(" %c", &userInput, 1);
 
 		if (userInput == 'Y' || userInput == 'y')
 			return;
@@ -86,9 +95,10 @@ void waitForY()
 
 int main()
 {
-	int userInput,
-		allGrades[MAX_GRADES],
-		numOfGrades = 0;
+	int userInput;
+	//	allGrades[MAX_GRADES],
+	//	numOfGrades = 0;
+	Student student = {0};
 
 	//Outer do-while loop, used to navigate through the program
 	do
@@ -116,9 +126,9 @@ int main()
 		if (userInput == 0)
 			break;
 		else if (userInput == 1)
-			inputNewGrades(allGrades, &numOfGrades);
+			inputNewGrades(&student);
 		else if (userInput == 2)
-			previewOfGrades(allGrades, numOfGrades);
+			previewOfGrades(&student);
 
 	} while (1);
 	
