@@ -5,33 +5,159 @@
 #include <stdbool.h>
 #include <math.h>
 
+#define MAX_STUDENTS 30
 #define MAX_GRADES 100
-void waitForY(void);
+#define NAME_LENGTH 50
+#define ID_LENGTH 20
 
 
 typedef struct
 {
-	char name[50];
-	int grades[100];
+	char name[NAME_LENGTH];
+	char ID[ID_LENGTH];
+	int grades[MAX_GRADES];
 	int gradeCount;
 } Student;
 
+// Prototypes: tell the compiler which functions exist
+void readLine(char text[], int size);
+int readInt(void);
+void waitForY(void);
+int findStudent(const Student students[], int studentCount, const char ID[]);
+void addNewStudent(Student students[], int* studentCount);
+void chooseStudent(Student* s);
+void inputNewGrades(Student* s);
+void previewOfGrades(const Student* s);
 
 
-void inputNewGrades(Student *s)
+// Reads one whole line of text (spaces included)
+void readLine(char text[], int size)
 {
-	int grade;
-	
-	system("cls");
+	if (fgets(text, size, stdin) == NULL)
+		exit(0);
 
-	printf("\t\tPage used to input grades\n\n");
+	size_t length = strcspn(text, "\n");
 
-	printf("Here you can input your grades:\n");
-	printf("Grades can have values between 1-5. \nOnce you are finished with inputing grades input 111.\n");
+	if (text[length] == '\n')
+		text[length] = '\0';	// remove the Enter
+	else
+	{
+		int c;					// line was too long, throw away the rest
+		while ((c = getchar()) != '\n' && c != EOF);
+	}
+}
+
+
+// Keeps asking until the user types a number
+int readInt(void)
+{
+	char line[50];
+	int value;
+
+	while (1)
+	{
+		printf("...");
+		readLine(line, sizeof(line));
+
+		if (sscanf_s(line, "%d", &value) == 1)
+			return value;
+
+		printf("Please enter a number.\n");
+	}
+}
+
+
+void waitForY(void)
+{
+	char line[10];
+
+	printf("Input Y to go back:");
 	do
 	{
 		printf("...");
-		scanf_s("%d", &grade);
+		readLine(line, sizeof(line));
+	} while (line[0] != 'Y' && line[0] != 'y');
+}
+
+
+// Returns the position of the student in the array, or -1 if not found
+int findStudent(const Student students[], int studentCount, const char ID[])
+{
+	for (int i = 0; i < studentCount; i++)
+	{
+		if (strcmp(students[i].ID, ID) == 0)
+			return i;
+	}
+	return -1;
+}
+
+
+void addNewStudent(Student students[], int* studentCount)
+{
+	system("cls");
+	printf("\t\tPage used to add new students\n\n");
+
+	if (*studentCount >= MAX_STUDENTS)
+	{
+		printf("The grade book is full.\n");
+		waitForY();
+		return;
+	}
+
+	Student newStudent = { 0 };
+
+	printf("Student name: ");
+	readLine(newStudent.name, NAME_LENGTH);
+	printf("Student ID: ");
+	readLine(newStudent.ID, ID_LENGTH);
+
+	if (newStudent.name[0] == '\0' || newStudent.ID[0] == '\0')
+		printf("Name and ID can't be empty.\n");
+	else if (findStudent(students, *studentCount, newStudent.ID) != -1)
+		printf("A student with that ID already exists.\n");
+	else
+	{
+		students[*studentCount] = newStudent;
+		(*studentCount)++;
+		printf("Student added.\n");
+	}
+
+	waitForY();
+}
+
+
+void chooseStudent(Student* s)
+{
+	int choice;
+
+	do
+	{
+		system("cls");
+		printf("Student: %s (ID: %s)\n", s->name, s->ID);
+		printf("\n\t0 - go back; \n\t1 - add new grades; \n\t2 - list grades and calculate the average; \n");
+
+		choice = readInt();
+
+		if (choice == 1)
+			inputNewGrades(s);		// s is already a pointer, so no &
+		else if (choice == 2)
+			previewOfGrades(s);
+
+	} while (choice != 0);
+}
+
+
+void inputNewGrades(Student* s)
+{
+	int grade;
+
+	system("cls");
+	printf("\t\tPage used to input grades\n\n");
+	printf("Grades can have values between 1-5.\nOnce you are finished input 111.\n");
+
+	while (s->gradeCount < MAX_GRADES)
+	{
+		grade = readInt();
 
 		if (grade == 111)
 			break;
@@ -43,29 +169,28 @@ void inputNewGrades(Student *s)
 		}
 		else
 			printf("Invalid grade. Try again:\n");
+	}
 
-	} while (1);
+	if (s->gradeCount >= MAX_GRADES)
+		printf("This student can't have more grades.\n");
 
 	waitForY();
 }
 
 
-void previewOfGrades(const Student *s)
+void previewOfGrades(const Student* s)
 {
-	int sum = 0, i = 0;
-	
+	int sum = 0;
+
 	system("cls");
+	printf("\t\tGrades of %s\n\n", s->name);
 
-	printf("\t\tPage used to preview grades\n\n");
-
-	//Preview of all grades in the database
-	for (i = 0; i < s->gradeCount; i++)
+	for (int i = 0; i < s->gradeCount; i++)
 	{
-		printf("%d. - %d\n",i+1, s->grades[i]);
+		printf("%d. - %d\n", i + 1, s->grades[i]);
 		sum = sum + s->grades[i];
 	}
 
-	//If there are any grades the average will be calculated
 	if (s->gradeCount != 0)
 		printf("Average grade: %.2f\n\n", (float)sum / s->gradeCount);
 	else
@@ -75,62 +200,42 @@ void previewOfGrades(const Student *s)
 }
 
 
-
-void waitForY()
+int main(void)
 {
-	char userInput;
+	Student students[MAX_STUDENTS] = { 0 };
+	int studentCount = 0;
+	int choice;
 
-	printf("Input Y to go back to the home screen:");
-	do
-	{
-		printf("...");
-		scanf_s(" %c", &userInput, 1);
-
-		if (userInput == 'Y' || userInput == 'y')
-			return;
-	} while (1);
-}
-
-
-
-int main()
-{
-	int userInput;
-	//	allGrades[MAX_GRADES],
-	//	numOfGrades = 0;
-	Student student = {0};
-
-	//Outer do-while loop, used to navigate through the program
 	do
 	{
 		system("cls");
-
 		printf("\t\tWelcome to students grade book!\n\n");
+		printf("Please select one of the actions below:");
+		printf("\n\t0 - exit program; \n\t1 - add new student; \n\t2 - choose a student; \n");
 
-		printf("Please select one of the actions bellow:");
-		printf("\n\t0 - exit program; \n\t1 - add new grades; \n\t2 - list grades and calculate the average; \n");
+		choice = readInt();
 
-		//User selection
-		do
+		if (choice == 1)
+			addNewStudent(students, &studentCount);
+		else if (choice == 2)
 		{
-			printf("...");
-			scanf_s("%d", &userInput);
+			char ID[ID_LENGTH];
 
-			if (userInput >= 0 && userInput <= 2)
-				break;
+			printf("Student ID: ");
+			readLine(ID, ID_LENGTH);
+
+			int position = findStudent(students, studentCount, ID);
+
+			if (position != -1)
+				chooseStudent(&students[position]);
 			else
-				printf("Invalid input. Try again:\n");
-		} while (1);
+			{
+				printf("No student with that ID.\n");
+				waitForY();
+			}
+		}
 
-		//Calling different functions based on the user input
-		if (userInput == 0)
-			break;
-		else if (userInput == 1)
-			inputNewGrades(&student);
-		else if (userInput == 2)
-			previewOfGrades(&student);
+	} while (choice != 0);
 
-	} while (1);
-	
 	return 0;
 }
